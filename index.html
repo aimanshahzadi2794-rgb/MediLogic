@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><title>MediLogic Compiler Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--tx:#14202e;--mu:#5d6b7c;--bd:#e1e7ef;--ac:#0e9f8e;--ac2:#0b7285;--er:#d6336c;--wn:#d9770a;--ok:#2f9e44;--code:#eef3f8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141b;--card:#151d27;--tx:#e6edf5;--mu:#93a1b3;--bd:#263140;--ac:#2dd4bf;--ac2:#38bdf8;--er:#ff6b9a;--wn:#fbb040;--ok:#5ad175;--code:#0f1720;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141b;--card:#151d27;--tx:#e6edf5;--mu:#93a1b3;--bd:#263140;--ac:#2dd4bf;--ac2:#38bdf8;--er:#ff6b9a;--wn:#fbb040;--ok:#5ad175;--code:#0f1720;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code,pre,textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.app{display:flex;min-height:100vh}
+aside{width:230px;padding:18px 12px;border-right:1px solid var(--bd);background:var(--card);position:sticky;top:env(safe-area-inset-top,0px);align-self:flex-start;height:100vh;display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;flex-direction:column;padding:0 8px 8px;font-size:18px}.brand small{color:var(--mu);font-size:12px}
+nav{display:flex;flex-direction:column;gap:3px;flex:1}
+nav button{text-align:left;border:0;background:none;color:var(--tx);padding:9px 10px;border-radius:8px;cursor:pointer;font:inherit}
+nav button:hover{background:var(--code)}nav button.on{background:var(--ac);color:#fff}
+main{flex:1;min-width:0;padding:22px;max-width:1250px}
+.page{display:none}.page.on{display:block}
+h1{margin:0 0 4px;font-size:24px}h3{margin:0 0 10px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mu{color:var(--mu)}.ok{color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px;min-width:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.g2>.card{margin-bottom:0}.g2{margin-bottom:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}button.ghost{background:none}
+textarea{width:100%;height:330px;resize:vertical;border:1px solid var(--bd);border-radius:8px;background:var(--code);color:var(--tx);padding:10px;line-height:1.55;tab-size:2}
+.sc{overflow:auto;max-height:340px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--card)}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--code);border:1px solid var(--bd)}
+.k-KEYWORD{color:var(--ac2);font-weight:600}.k-ID{color:var(--tx)}.k-INT,.k-FLOAT{color:var(--wn)}.k-STRING{color:var(--ok)}.k-ERROR{color:var(--er);border-color:var(--er)}.k-COMMENT{color:var(--mu)}
+pre{margin:0;background:var(--code);padding:10px;border-radius:8px;overflow:auto;max-height:380px;line-height:1.55}
+.er{padding:6px 10px;border-left:3px solid var(--er);background:var(--code);margin-bottom:6px;border-radius:4px;cursor:pointer}.er.w{border-color:var(--wn)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 16px;color:var(--mu)}.flow b{color:var(--tx);background:var(--card);border:1px solid var(--bd);padding:3px 10px;border-radius:99px;font-weight:500}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:14px}
+.ph{text-align:left;display:flex;flex-direction:column;gap:3px;padding:14px;border-radius:12px;border-left:4px solid var(--mu)}.ph small{color:var(--mu)}
+.ph.ok{border-left-color:var(--ok)}.ph.bad{border-left-color:var(--er)}.ph .b{font-size:12px;font-weight:700}.ph.ok .b{color:var(--ok)}.ph.bad .b{color:var(--er)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:14px}.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}.stat b{font-size:24px;display:block}
+.dfa{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}.dfa .s{background:var(--code);border:1px solid var(--bd);border-radius:6px;padding:2px 8px;font-size:12px;font-family:ui-monospace,monospace}.dfa .s.x{border-color:var(--er);color:var(--er)}
+.tree,.tree ul{list-style:none;margin:0;padding-left:18px;border-left:1px dashed var(--bd)}.tree{border:0;padding:0}.tree .n{display:inline-block;background:var(--code);border:1px solid var(--bd);border-radius:6px;padding:1px 8px;margin:2px 0;font-size:13px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}.pills code{background:var(--code);border:1px solid var(--bd);padding:3px 10px;border-radius:6px}
+@media(max-width:860px){.app{flex-direction:column}aside{width:100%;height:auto;position:static;flex-direction:row;align-items:center;overflow-x:auto;border-right:0;border-bottom:1px solid var(--bd);padding:8px}.brand{padding:0 8px 0 0;white-space:nowrap}nav{flex-direction:row;flex:none}nav button{white-space:nowrap}.g2{grid-template-columns:1fr}main{padding:14px}}
+
+:root{--ac:#087f75} main{max-width:none;padding:30px 34px} aside{width:244px} .brand{padding:12px 8px 24px} h1{font-size:30px;letter-spacing:-1px} .card{padding:18px;box-shadow:0 3px 14px #10203008} .hero{padding:36px;border-radius:20px;background:linear-gradient(120deg,#103b46,#087f75);color:white;margin-bottom:22px}.hero h1{font-size:38px}.hero p{max-width:650px;color:#d2f4ee}.hero button{margin-right:8px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tabs button.active{background:var(--ac);color:white}.workspace{margin:16px 0}.workspace textarea{height:220px}.diagram{overflow:auto;min-height:90px}.diagram svg{max-width:none;height:auto}.trace{max-height:300px;overflow:auto}.bar label{display:flex;align-items:center;gap:8px}.status{font-size:12px;color:var(--mu)}.ph:hover{transform:translateY(-2px)} button:focus-visible,select:focus-visible{outline:2px solid var(--ac2)} @media(max-width:860px){main{padding:14px}.hero{padding:22px}}
+
+.lex-error-action{border-color:var(--er);color:var(--er);font-weight:600}.lex-error-action:hover{background:var(--code)}
+
+:root[data-theme="light"]{--bg:#f4f7ff;--card:#fff;--tx:#17244a;--mu:#61708b;--bd:#dce4f4;--ac:#087f83;--ac2:#5355b9;--code:#f0f4fc} .hero{background:linear-gradient(125deg,#e1f9f4,#e9e9ff 65%,#fff1dc);color:#182b50;border:1px solid #c8e6e9;position:relative;overflow:hidden}.hero p{color:#405778}.hero h1{font-size:clamp(32px,5vw,62px);line-height:1.08;max-width:700px}.hero button:first-of-type{background:#087f83;color:white}.hero .logo{width:108px;height:108px;float:right;margin:12px;filter:drop-shadow(0 12px 14px #256b8833);animation:floatLogo 4s ease-in-out infinite}.brand .logo{width:38px;height:38px;vertical-align:middle;margin-right:8px}@keyframes floatLogo{50%{transform:translateY(-8px) rotate(3deg)}}.homegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}.homegrid .card{margin:0;border-top:4px solid #7a78d4}.homegrid .card:nth-child(2n){border-top-color:#0e9f8e}.homegrid .card:nth-child(3n){border-top-color:#e5a14b}.homegrid button:hover,.ph:hover{box-shadow:0 8px 24px #526b9a22}.kwgroup{margin:12px 0}.kwgroup summary{cursor:pointer;font-weight:700;padding:8px}.kwgroup code{display:inline-block;margin:3px;padding:4px 8px;border-radius:6px;background:var(--code)}.kwgroup code.future{opacity:.65;border:1px dashed var(--bd)}.matrix td,.matrix th{text-align:center;border:1px solid var(--bd);padding:10px;min-width:48px}.matrix td.lt{background:#d9f5ef;color:#08665a}.matrix td.gt{background:#e8e7ff;color:#4544a0}.matrix td.special{background:#fff0cc;color:#8b5700}.matrix td.invalid{background:#fce8eb;color:#a02c46}.matrix td.accept{background:#d9f5df;color:#17632b}.matrix td:hover{outline:2px solid var(--ac)}.casebox{border-left:4px solid var(--ac2);padding:10px 14px;margin:8px 0;background:var(--code);border-radius:8px} @media(prefers-reduced-motion:reduce){.logo{animation:none!important}} @media(max-width:600px){.hero .logo{float:none;width:72px;height:72px}}
+</style><link rel="stylesheet" href="semantic_analyzer.css"><script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script></head><body>
+<div class="app"><aside><div class="brand"><b><svg class="logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="MediLogic logo"><rect x="3" y="3" width="94" height="94" rx="25" fill="#087f83"/><path d="M31 25 L15 50 L31 75 M69 25 L85 50 L69 75" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 51 H40 L47 34 L55 66 L62 51 H72" fill="none" stroke="#baf7dc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="17" r="4" fill="#ffd78c"/></svg>MediLogic</b><small>Compiler Studio</small></div><nav id="nav"></nav><button class="ghost" onclick="theme()">◐ Theme</button></aside>
+<main>
+<section class="page" id="p-dash"></section>
+<section class="page" id="p-lex"><h1>Lexical Analyzer</h1><p class="mu">Scans characters into tokens using DFAs. Choose a sample (or type your own), then press Tokenizer.</p>
+<div class="bar"><select id="sample" onchange="loadS(this.value)"></select><button class="pri" onclick="runAll()">▶ Tokenizer</button><button id="generateLexError" class="lex-error-action" onclick="generateLexicalErrors()">⚠ Generate Lexical Error</button><button class="ghost" onclick="$('src').value='';runAll()">Clear</button></div>
+<div class="g2"><div class="card"><h3>Editor</h3><textarea id="src" spellcheck="false"></textarea></div><div class="card"><h3>Tokens <span id="tokc"></span></h3><div class="sc" id="toks"></div></div></div>
+<div class="g2"><div class="card"><h3>Symbol Table (identifiers)</h3><div class="sc" id="lsym"></div></div><div class="card"><h3>Error Handler</h3><div class="sc" id="lerr"></div></div></div>
+<div class="card"><h3>DFA Visualisation</h3><select id="dline" onchange="rDfa()"></select><div id="dfa"></div></div></section>
+<section class="page" id="p-syn"><h1>Syntax Analyzer <small style="font-size:12px;color:var(--mu)">Build 12.11 — 7 parsers</small></h1><p class="mu">Choose a parser below. Recursive Descent analyzes source programs; other parsers analyze the expression grammar.</p>
+<div class="card" id="parserPicker"><h3>Choose parser · 7 available</h3><label>Parser <select id="parserMode" onchange="changeParser()"><optgroup label="Recursive parsing"><option value="rd">Recursive Descent Parser</option><option value="LL(1)">LL(1) Predictive Parser</option></optgroup><optgroup label="Non-recursive · LR series"><option value="LR(0)">LR(0) Parser</option><option value="SLR(1)">SLR(1) Parser</option><option value="CLR(1)">CLR(1) Parser</option><option value="LALR(1)">LALR(1) Parser</option></optgroup><optgroup label="Non-recursive · Operator precedence"><option value="Operator Precedence">Operator Precedence Parser</option></optgroup></select></label><div class="bar" id="parserQuick"><button type="button" onclick="pickParser('rd')">Recursive Descent</button><button type="button" onclick="pickParser('LL(1)')">LL(1)</button><button type="button" onclick="pickParser('LR(0)')">LR(0)</button><button type="button" onclick="pickParser('SLR(1)')">SLR(1)</button><button type="button" onclick="pickParser('CLR(1)')">CLR(1)</button><button type="button" onclick="pickParser('LALR(1)')">LALR(1)</button><button type="button" onclick="pickParser('Operator Precedence')">Operator Precedence</button></div></div><div class="g2"><div class="card"><h3>Syntax Tree</h3><div class="sc" style="max-height:480px" id="tree"></div></div><div><div class="card"><h3>Syntax Errors</h3><div id="syne"></div></div><div class="card"><h3>Grammar (BNF)</h3><pre id="gram"></pre></div></div></div></section>
+<section class="page" id="p-sem"><h1>Semantic Analyzer</h1><p class="mu">Follow the grammar through an SDD, a concrete parse tree and a synthesized, annotated tree. The existing whole-program semantic checks remain available below.</p>
+<div class="card sem-intro"><h3>Semantic analysis lab</h3><p>Enter semicolon-terminated arithmetic declarations or expressions, plus disease labels such as <code>disease diagnosis = "Influenza";</code>. Analyze each step in order; later steps become available after the earlier one succeeds.</p><div class="bar"><button onclick="loadSemanticExample()">Load example</button><button class="sem-step-button" data-sem-step="1" onclick="semanticAnalyze(1)">1 · Unique grammar</button><button class="sem-step-button" data-sem-step="2" onclick="semanticAnalyze(2)">2 · SDD</button><button class="sem-step-button" data-sem-step="3" onclick="semanticAnalyze(3)">3 · Parse tree</button><button class="sem-step-button" data-sem-step="4" onclick="semanticAnalyze(4)">4 · Annotated tree</button></div><div id="semanticStatus" class="status" aria-live="polite">Ready · example: <code>disease diagnosis = "Influenza";</code></div></div>
+<div class="g2"><div class="card"><h3>Symbol Table</h3><div class="sc" id="ssym"></div></div><div class="card"><h3>Errors &amp; Warnings</h3><div id="seme"></div></div></div>
+<div id="sem-grammar" class="sem-output"></div><div id="sem-sdd" class="sem-output"></div><div id="sem-tree" class="sem-output"></div><div id="sem-annotated" class="sem-output"></div></section>
+<section class="page" id="p-icg"><h1>Intermediate Code Generation</h1><p class="mu">Three-address code (TAC) with temporaries and labels.</p><div class="card" id="icgb"></div></section>
+<section class="page" id="p-opt"><h1>Code Optimization</h1><p class="mu">Constant folding, constant propagation and dead-temporary elimination.</p><div id="optb"></div></section>
+<section class="page" id="p-tcg"><h1>Target Code Generation</h1><p class="mu">Pseudo-assembly for a simple one-register machine.</p><div class="card" id="tcgb"></div></section>
+<section class="page" id="p-ref"><h1>Language Reference</h1><p class="mu">Reserved words, operators and special characters (edit the <code>LANG</code> object in the script to change them).</p><div id="refb"></div></section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LANG={kw:{int:'Integer type',float:'Decimal type',string:'Text type',bool:'Boolean type',patient:'Patient name (string)',doctor:'Doctor name (string)',medicine:'Medicine name (string)',disease:'Disease type / diagnosis label (string)',diagnosis:'Diagnosis text (string)',symptom:'Symptom present? (bool)',vital:'Vital-sign reading (float)',if:'Conditional',else:'Alternative branch',while:'Loop',true:'Boolean literal',false:'Boolean literal',alert:'Raise medical alert',prescribe:'Prescribe medicine',schedule:'Schedule appointment',print:'Output text'},
+ops:['+','-','*','/','%','=','==','!=','<','>','<=','>=','&&','||','!'],sp:['(',')','{','}',';',',']};
+const TM={int:'int',float:'float',string:'string',bool:'bool',patient:'string',doctor:'string',medicine:'string',disease:'string',diagnosis:'string',symptom:'bool',vital:'float'},OUT=['alert','prescribe','schedule','print'];
+const SAMPLES={triage:{n:'1. Fever triage (valid)',c:`// Patient triage
+patient p = "Ali Khan";
+int age = 45;
+vital temp = 39.5;
+symptom fever = true;
+int doses = 2 * 3 + 4;
+if (temp > 38.0 && fever) {
+  alert "High fever";
+  prescribe "Paracetamol";
+} else {
+  print "Stable";
+}
+while (doses > 0) {
+  doses = doses - 1;
+}`},dose:{n:'2. Dosage check (semantic errors)',c:`medicine drug = "Amoxicillin";
+int dose = 500;
+vital bp = -120.0;
+string note = dose + 5;
+if (dose) { alert "check dose"; }
+tablets = 3;`},syn:{n:'3. Missing tokens (syntax errors)',c:`int age = 45
+vital temp = ;
+if (age > 40 {
+  alert "Senior patient";
+}`},lexerr:{n:'4. Lexical errors demo',c:`patient p = "Ali;
+int age = 4$5;
+vital temp = 38.5.2;
+int 9lives = 3 @ 2;
+bool ok = true & false;`}};
+Object.assign(LANG.kw,{for:'Counted loop',do:'Post-test loop',temperature:'Temperature type',heart_rate:'Pulse type',oxygen_level:'Oxygen type',dosage:'Dosage type',age:'Age type'});
+Object.assign(TM,{temperature:'float',heart_rate:'int',oxygen_level:'float',dosage:'float',age:'int'});
+// age is commonly an identifier in existing examples; keep it contextual by not reserving it.
+delete LANG.kw.age; delete TM.age;
+Object.assign(SAMPLES,{
+ expression:{n:'5. Arithmetic expressions',c:'int x = 10 + 5 * 2;\nint y = (x - 4) % 3;\nprint y;'},
+ celsius:{n:'6. Celsius to Fahrenheit',c:'temperature c = 32.7;\nfloat f = c * 9.0 / 5.0 + 32.0;\nprint f;'},
+ fahrenheit:{n:'7. Fahrenheit to Celsius',c:'float f = 98.6;\ntemperature c = (f - 32.0) * 5.0 / 9.0;\nprint c;'},
+ counted:{n:'8. For loop',c:'int total = 0;\nfor (int i = 1; i <= 5; i = i + 1) {\n  total = total + i;\n}\nprint total;'},
+ post:{n:'9. Do-while loop',c:'int count = 3;\ndo {\n  print count;\n  count = count - 1;\n} while (count > 0);'},
+ bmi:{n:'10. BMI arithmetic and conditional',c:'float weight = 65.0;\nfloat height = 1.7;\nfloat bmi = weight / (height * height);\nif (bmi > 25.0) { print "Demo rule triggered"; } else { print bmi; }'}
+});
+const SPEC_WORDS={"General programming": "int float string char bool void const var if else switch case default for while do break continue function return true false null", "Medical": "patient doctor nurse hospital clinic medicine prescribe prescription diagnosis diagnose condition symptom symptoms vitals vital temperature heart_rate blood_pressure oxygen oxygen_level weight height allergy allergies treatment test tests result results laboratory appointment schedule department specialization dosage frequency duration alert emergency monitor monitoring record history medical_history", "Medical rules": "rule when requires indicates contraindicated critical normal abnormal risk warning recommend recommendation", "Input / output": "print println input read display alert", "Access / structure": "public private global local begin end"};
+function keywordHome(){return `<div class="card"><h2>Language at a glance</h2><p class="mu">Solid chips: recognized by current lexer. Dashed chips: reserved in the language specification for future expansion. Recognition does not imply full grammar support.</p>${Object.entries(SPEC_WORDS).map(([g,w],i)=>`<details class="kwgroup" ${i===0?'open':''}><summary>${g}</summary>${w.split(' ').map(k=>`<code class="${k in LANG.kw?'':'future'}" title="${esc(LANG.kw[k]||'Specification vocabulary; not implemented as a keyword')}">${k}</code>`).join('')}</details>`).join('')}<h3>Operators & delimiters</h3><div class="pills">${[...LANG.ops,...LANG.sp,'//'].map(x=>`<code>${esc(x)}</code>`).join('')}</div></div>`}
+const CPP={"triage": "std::string p = \"Ali Khan\";\nint age = 45;\ndouble temp = 39.5;\nbool fever = true;\nint doses = 2 * 3 + 4;\nif (temp > 38.0 && fever) {\n  std::cout << \"High fever\" << std::endl;\n  std::cout << \"Paracetamol\" << std::endl;\n} else { std::cout << \"Stable\" << std::endl; }\nwhile (doses > 0) { doses = doses - 1; }", "dose": "std::string drug = \"Amoxicillin\";\nint dose = 500;\ndouble bp = -120.0; // Domain warning only\nstd::string note = dose + 5; // Invalid conversion\nif (dose) { std::cout << \"check dose\"; } // Legal in C++, not MediLogic\ntablets = 3; // Undeclared", "syn": "int age = 45 // Missing semicolon\ndouble temp = ; // Missing expression\nif (age > 40 { // Missing closing parenthesis\n  std::cout << \"Senior patient\";\n}", "lexerr": "std::string p = \"Ali;\nint age = 4$5;\ndouble temp = 38.5.2;\nint 9lives = 3 @ 2;\nbool ok = true & false; // Bitwise & is legal C++, not MediLogic", "expression": "int x = 10 + 5 * 2;\nint y = (x - 4) % 3;\nstd::cout << y << std::endl;", "celsius": "double c = 32.7;\ndouble f = c * 9.0 / 5.0 + 32.0;\nstd::cout << f << std::endl;", "fahrenheit": "double f = 98.6;\ndouble c = (f - 32.0) * 5.0 / 9.0;\nstd::cout << c << std::endl;", "counted": "int total = 0;\nfor (int i = 1; i <= 5; i = i + 1) {\n  total = total + i;\n}\nstd::cout << total << std::endl;", "post": "int count = 3;\ndo {\n  std::cout << count << std::endl;\n  count = count - 1;\n} while (count > 0);", "bmi": "double weight = 65.0;\ndouble height = 1.7;\ndouble bmi = weight / (height * height);\nif (bmi > 25.0) { std::cout << \"Demo rule triggered\"; }\nelse { std::cout << bmi; }"};
+for(const [k,v] of Object.entries(SAMPLES)){v.c+='\n\n'+['--- C++ comparison (educational; medical actions mapped to output) ---','#include <iostream>','#include <string>','int main() {',...CPP[k].split('\n').map(x=>'  '+x),'  return 0;','}'].map(x=>'// '+x).join('\n')}
+
+// ---------- Lexer ----------
+function lex(src){const toks=[],errs=[];src.split('\n').forEach((ln,li)=>{let i=0;const L=li+1;
+ while(i<ln.length){const c=ln[i],C=i+1;let j=i+1,t,v;
+  if(/\s/.test(c)){i++;continue}
+  if(c=='/'&&ln[i+1]=='/'){toks.push({t:'COMMENT',v:ln.slice(i),l:L,c:C});break}
+  if(/[A-Za-z_]/.test(c)){while(j<ln.length&&/\w/.test(ln[j]))j++;v=ln.slice(i,j);t=LANG.kw[v]!==undefined?'KEYWORD':'ID'}
+  else if(/\d/.test(c)){while(j<ln.length&&/[\w.]/.test(ln[j]))j++;v=ln.slice(i,j);t=/^\d+$/.test(v)?'INT':/^\d+\.\d+$/.test(v)?'FLOAT':'ERROR';if(t=='ERROR')var et='Malformed number / identifier'}
+  else if(c=='"'){const k=ln.indexOf('"',i+1);if(k<0){j=ln.length;v=ln.slice(i);t='ERROR';et='Unterminated string literal'}else{j=k+1;v=ln.slice(i,j);t='STRING'}}
+  else if(LANG.ops.includes(ln.substr(i,2))){j=i+2;v=ln.substr(i,2);t='OP'}
+  else if(LANG.ops.includes(c)){v=c;t='OP'}else if(LANG.sp.includes(c)){v=c;t='PUNCT'}
+  else{v=c;t='ERROR';et='Illegal character'}
+  const tk={t,v,l:L,c:C};if(t=='ERROR'){tk.et=et;errs.push(tk)}toks.push(tk);i=j;et=undefined}});
+ return{toks,errs}}
+function dfa(t){const v=t.v,n=v.length,S=[];let name;
+ if(t.t=='ID'||t.t=='KEYWORD'){name='Identifier / keyword DFA';S.push('q0 ─letter|_→ q1');n>1&&S.push('q1 ↻ letter|digit|_ ×'+(n-1));S.push(t.t=='KEYWORD'?'q1 ✔ accept → found in reserved-word table':'q1 ✔ accept → ID')}
+ else if(t.t=='INT'){name='Integer DFA';S.push('q0 ─digit→ q1');n>1&&S.push('q1 ↻ digit ×'+(n-1));S.push('q1 ✔ INT')}
+ else if(t.t=='FLOAT'){name='Float DFA';const[a,b]=v.split('.');S.push('q0 ─digit→ q1');a.length>1&&S.push('q1 ↻ digit ×'+(a.length-1));S.push('q1 ─"."→ q2','q2 ─digit→ q3');b.length>1&&S.push('q3 ↻ digit ×'+(b.length-1));S.push('q3 ✔ FLOAT')}
+ else if(t.t=='STRING'){name='String DFA';S.push('q0 ─"→ q1');n>2&&S.push('q1 ↻ any≠" ×'+(n-2));S.push('q1 ─"→ q2 ✔ STRING')}
+ else if(t.t=='COMMENT'){name='Comment DFA';S.push('q0 ─"/"→ q1','q1 ─"/"→ q2','q2 ↻ any ×'+(n-2),'q2 ✔ COMMENT (discarded)')}
+ else if(t.t=='ERROR'){name='Error path';S.push('q0 ─"'+v[0]+'"→ …','✘ '+t.et+' → dead state qE')}
+ else{name=t.t=='OP'?'Operator DFA':'Special-character DFA';S.push('q0 ─"'+v[0]+'"→ q1');n>1&&S.push('q1 ─"'+v[1]+'"→ q2');S.push((n>1?'q2':'q1')+' ✔ '+t.t)}
+ return{name,S}}
+// ---------- Parser ----------
+function parse(all,mode="rd"){const trace=[];const T=all.filter(t=>t.t!='COMMENT'&&t.t!='ERROR'),errs=[];let p=0;
+ const pk=()=>T[p]||{t:'EOF',v:'end of file',l:(T[T.length-1]||{l:1}).l},is=v=>pk().v===v&&pk().t!='STRING'&&pk().t!='EOF';
+ const err=m=>{errs.push({l:pk().l,msg:m});throw'E'},eat=v=>{if(is(v))return T[p++];err(`Expected '${v}' but found '${pk().v}'`)};
+ const safe=f=>{const s0=p;try{return f()}catch(e){if(e!='E')throw e;while(p<T.length&&T[p].v!=';'&&T[p].v!='}')p++;if(p<T.length&&T[p].v==';')p++;if(p==s0)p++;return{k:'err'}}};
+ const lv=[['||'],['&&'],['==','!='],['<','>','<=','>='],['+','-'],['*','/','%']];
+ const rd=n=>{if(n==lv.length)return un();let a=rd(n+1);while(pk().t=='OP'&&lv[n].includes(pk().v)){const o=T[p++];a={k:'bin',op:o.v,a,b:rd(n+1),ln:o.l}}return a};
+ const climb=(min=1)=>{let a=un();while(pk().t==='OP'){const prec=lv.findIndex(x=>x.includes(pk().v))+1;if(prec<min)break;const o=T[p++];trace.push(`Shift ${o.v} (precedence ${prec})`);a={k:'bin',op:o.v,a,b:climb(prec+1),ln:o.l};trace.push(`Reduce expression ${o.v}`)}return a};
+ const bin=n=>mode==='pc'?climb():rd(n);
+ const un=()=>{const t=pk();if(t.t=='OP'&&(t.v=='!'||t.v=='-')){p++;return{k:'un',op:t.v,a:un(),ln:t.l}}
+  if(t.t=='INT'||t.t=='FLOAT'){p++;return{k:'num',v:+t.v,ty:t.t.toLowerCase()}}if(t.t=='STRING'){p++;return{k:'str',v:t.v.slice(1,-1)}}
+  if(t.t=='KEYWORD'&&(t.v=='true'||t.v=='false')){p++;return{k:'bool',v:t.v}}if(t.t=='ID'){p++;return{k:'id',name:t.v,ln:t.l}}
+  if(is('(')){p++;const e=bin(0);eat(')');return e}err(`Expected an expression but found '${t.v}'`)};
+ const condition=()=>{if(is("(")){p++;const c=bin(0);eat(")");return c}return bin(0)};
+ const block=()=>{eat('{');const s=[];while(!is('}')&&pk().t!='EOF')s.push(safe(stmt));eat('}');return s.filter(x=>x.k!='err')};
+ const stmt=()=>{const t=pk(),kw=t.t=='KEYWORD';trace.push(`Line ${t.l}: enter statement (${t.v})`);
+  if(kw&&TM[t.v]){p++;const id=pk();if(id.t!='ID')err(`Expected a variable name after '${t.v}'`);p++;let init=null;if(is('=')){p++;init=bin(0)}eat(';');return{k:'decl',ty:t.v,name:id.v,init,l:t.l}}
+  if(t.t=='ID'){p++;eat('=');const e=bin(0);eat(';');return{k:'assign',name:t.v,e,l:t.l}}
+  if(kw&&t.v=='if'){p++;const c=condition();const a=block();let b=null;if(is('else')){p++;b=is('if')?[stmt()]:block()}return{k:'if',c,a,b,l:t.l}}
+  if(kw&&t.v=='while'){p++;const c=condition();return{k:'while',c,a:block(),l:t.l}}
+   if(kw&&t.v==='do'){p++;const a=block();eat('while');const c=condition();eat(';');return{k:'do',c,a,l:t.l}}
+   if(kw&&t.v==='for'){p++;eat('(');const init=stmt();const c=bin(0);eat(';');const id=pk();if(id.t!=='ID')err('Expected loop variable');p++;eat('=');const e=bin(0);eat(')');const a=block();return{k:'for',init,c,step:{k:'assign',name:id.v,e,l:id.l},a,l:t.l}}
+  if(kw&&OUT.includes(t.v)){p++;const e=bin(0);eat(';');return{k:'out',op:t.v,e,l:t.l}}
+  err(`Unexpected '${t.v}' — a statement cannot start here`)};
+ const ast=[];while(pk().t!='EOF')ast.push(safe(stmt));return{ast:ast.filter(x=>x.k!='err'),errs,trace}}
+// ---------- Semantic ----------
+function sem(ast){const errs=[],all=[],sc=[{}];const E=(l,m)=>errs.push({l,msg:m}),W=(l,m)=>errs.push({l,msg:m,w:1});
+ const find=n=>{for(let i=sc.length-1;i>=0;i--)if(sc[i][n])return sc[i][n]},num=t=>t=='int'||t=='float';
+ function ty(e){switch(e.k){case'num':return e.ty;case'str':return'string';case'bool':return'bool';
+  case'id':{const s=find(e.name);if(!s){E(e.ln,`Undeclared variable '${e.name}'`);return'error'}s.used=1;return s.ty}
+  case'un':{const t=ty(e.a);if(t=='error')return t;if(e.op=='!'){t!='bool'&&E(e.ln,`'!' needs bool, got ${t}`);return'bool'}if(!num(t)){E(e.ln,`Unary '-' needs a number, got ${t}`);return'error'}return t}
+  case'bin':{const a=ty(e.a),b=ty(e.b),o=e.op;if(a=='error'||b=='error')return'error';
+   if('+-*/%'.includes(o)){if(o=='+'&&a=='string'&&b=='string')return'string';if(!num(a)||!num(b)){E(e.ln,`Operator '${o}' cannot be applied to ${a} and ${b}`);return'error'}if(o=='/'&&e.b.k=='num'&&e.b.v==0)E(e.ln,'Division by zero');return a=='float'||b=='float'?'float':'int'}
+   if(o=='&&'||o=='||'){if(a!='bool'||b!='bool'){E(e.ln,`Operator '${o}' needs bool operands, got ${a} and ${b}`);return'error'}return'bool'}
+   if(o=='=='||o=='!='){if(a!=b&&!(num(a)&&num(b)))E(e.ln,`Cannot compare ${a} with ${b}`);return'bool'}
+   if(!num(a)||!num(b)){E(e.ln,`Operator '${o}' needs numbers, got ${a} and ${b}`);return'error'}return'bool'}}}
+ const ok=(to,f)=>f=='error'||to==f||(to=='float'&&f=='int');
+ function st(s){switch(s.k){
+  case'decl':{const to=TM[s.ty];if(find(s.name))E(s.l,`'${s.name}' is already declared in this scope`);
+   if(s.init){const f=ty(s.init);if(!ok(to,f))E(s.l,`Cannot assign ${f} to ${s.ty} '${s.name}' (${to})`);
+    if(s.ty=='vital'&&s.init.k=='un'&&s.init.op=='-')W(s.l,`Vital sign '${s.name}' has a negative value — medically implausible`)}
+   const r={name:s.name,ty:to,kind:s.ty,d:sc.length-1,l:s.l,used:0};sc[sc.length-1][s.name]=r;all.push(r);break}
+  case'assign':{const v=find(s.name),f=ty(s.e);if(!v)E(s.l,`Undeclared variable '${s.name}'`);else{v.used=1;if(!ok(v.ty,f))E(s.l,`Cannot assign ${f} to ${v.ty} '${s.name}'`)}break}
+  case'out':ty(s.e);break;
+  case'for':{sc.push({});st(s.init);const c=ty(s.c);if(c!=='bool')E(s.l,'Loop condition must be bool');sc.push({});s.a.forEach(st);sc.pop();st(s.step);sc.pop();break} case'do':case'if':case'while':{const c=ty(s.c);c!='bool'&&c!='error'&&E(s.l,`Condition must be bool, got ${c}`);sc.push({});s.a.forEach(st);sc.pop();if(s.b){sc.push({});s.b.forEach(st);sc.pop()}}}}
+ ast.forEach(st);all.forEach(r=>!r.used&&W(r.l,`Variable '${r.name}' is declared but never used`));
+ return{errs:errs.filter(e=>!e.w),warns:errs.filter(e=>e.w),tab:all}}
+// ---------- ICG / CO / TCG ----------
+function icg(ast){const c=[];let t=0,l=0;const T=()=>'$t'+ ++t,Lb=()=>'L'+ ++l;
+ const ex=e=>{switch(e.k){case'num':return String(e.v);case'str':return JSON.stringify(e.v);case'bool':return e.v;case'id':return e.name;
+  case'un':{const a=ex(e.a),r=T();c.push({op:'un',o:e.op,a,r});return r}case'bin':{const a=ex(e.a),b=ex(e.b),r=T();c.push({op:'bin',o:e.op,a,b,r});return r}}};
+ const st=s=>{switch(s.k){case'decl':s.init&&c.push({op:'copy',a:ex(s.init),r:s.name});break;case'assign':c.push({op:'copy',a:ex(s.e),r:s.name});break;
+  case'out':c.push({op:'out',o:s.op,a:ex(s.e)});break;
+  case'if':{const cd=ex(s.c),Lf=Lb(),Le=Lb();c.push({op:'iff',a:cd,L:Lf});s.a.forEach(st);if(s.b){c.push({op:'goto',L:Le},{op:'label',L:Lf});s.b.forEach(st);c.push({op:'label',L:Le})}else c.push({op:'label',L:Lf});break}
+  case'for':{st(s.init);const Ls=Lb(),Le=Lb();c.push({op:'label',L:Ls});c.push({op:'iff',a:ex(s.c),L:Le});s.a.forEach(st);st(s.step);c.push({op:'goto',L:Ls},{op:'label',L:Le});break} case'do':{const Ls=Lb(),Le=Lb();c.push({op:'label',L:Ls});s.a.forEach(st);c.push({op:'iff',a:ex(s.c),L:Le},{op:'goto',L:Ls},{op:'label',L:Le});break} case'while':{const Ls=Lb(),Le=Lb();c.push({op:'label',L:Ls});const cd=ex(s.c);c.push({op:'iff',a:cd,L:Le});s.a.forEach(st);c.push({op:'goto',L:Ls},{op:'label',L:Le})}}};
+ ast.forEach(st);return c}
+const fmt=i=>({bin:()=>`${i.r} = ${i.a} ${i.o} ${i.b}`,un:()=>`${i.r} = ${i.o}${i.a}`,copy:()=>`${i.r} = ${i.a}`,iff:()=>`ifFalse ${i.a} goto ${i.L}`,goto:()=>`goto ${i.L}`,label:()=>`${i.L}:`,out:()=>`${i.o} ${i.a}`})[i.op]();
+function ev(o,a,b){const B=x=>x=='true',N=x=>parseFloat(x),bo=['&&','||'].includes(o)||(a=='true'||a=='false');
+ if(bo){if(o=='&&')return B(a)&&B(b);if(o=='||')return B(a)||B(b);if(o=='==')return a==b;if(o=='!=')return a!=b;return null}
+ const x=N(a),y=N(b),ints=!/\./.test(a+b);let r;
+ switch(o){case'+':r=x+y;break;case'-':r=x-y;break;case'*':r=x*y;break;case'/':if(!y)return null;r=ints?Math.trunc(x/y):x/y;break;case'%':if(!y)return null;r=x%y;break;
+  case'<':return x<y;case'>':return x>y;case'<=':return x<=y;case'>=':return x>=y;case'==':return x==y;case'!=':return x!=y;default:return null}
+ return Math.round(r*1e6)/1e6}
+function opt(code){let c=code.map(i=>({...i})),log=[],ch=true;const isC=x=>x!==undefined&&(/^-?\d+(\.\d+)?$/.test(x)||x=='true'||x=='false'),isT=x=>/^\$t\d+$/.test(x||'');
+ while(ch){ch=false;const K={};c.forEach(i=>{['a','b'].forEach(f=>{if(isT(i[f])&&K[i[f]]!==undefined){log.push(`Propagated ${i[f]} → ${K[i[f]]}`);i[f]=K[i[f]];ch=true}});
+  if(i.op=='bin'&&isC(i.a)&&isC(i.b)){const v=ev(i.o,i.a,i.b);if(v!==null){log.push(`Folded ${i.a} ${i.o} ${i.b} → ${v}`);i.op='copy';i.a=String(v);delete i.b;delete i.o;ch=true}}
+  else if(i.op=='un'&&isC(i.a)){const v=i.o=='!'?String(i.a!='true'):String(-i.a);log.push(`Folded ${i.o}${i.a} → ${v}`);i.op='copy';i.a=v;delete i.o;ch=true}
+  if(i.op=='copy'&&isT(i.r)&&isC(i.a))K[i.r]=i.a})}
+ let d=true;while(d){d=false;const u=new Set();c.forEach(i=>{i.a&&u.add(i.a);i.b&&u.add(i.b)});c=c.filter(i=>{if(isT(i.r)&&!u.has(i.r)){log.push(`Removed dead temporary ${i.r}`);d=true;return false}return true})}
+ return{c,log}}
+const OPN={'+':'ADD','-':'SUB','*':'MUL','/':'DIV','%':'MOD','<':'CMPLT','>':'CMPGT','<=':'CMPLE','>=':'CMPGE','==':'CMPEQ','!=':'CMPNE','&&':'AND','||':'OR'};
+function tcg(c){const o=[],I=(m,x='')=>o.push('    '+m.padEnd(7)+x);c.forEach(i=>{switch(i.op){
+ case'copy':I('LOAD','R1, '+i.a);I('STORE',i.r+', R1');break;
+ case'bin':I('LOAD','R1, '+i.a);I(OPN[i.o],'R1, '+i.b);I('STORE',i.r+', R1');break;
+ case'un':I('LOAD','R1, '+i.a);I(i.o=='!'?'NOT':'NEG','R1');I('STORE',i.r+', R1');break;
+ case'iff':I('LOAD','R1, '+i.a);I('CMP','R1, 0');I('JE',i.L);break;case'goto':I('JMP',i.L);break;case'label':o.push(i.L+':');break;
+ case'out':I('LOAD','R1, '+i.a);I(i.o.toUpperCase(),'R1')}});I('HALT');return o}
+// ---------- App ----------
+let R=null;
+function runAll(){const src=$('src').value,lx=lex(src),ps=lx.errs.length?{ast:[],errs:[],trace:[],blocked:true}:parse(lx.toks,'rd'),sm=ps.blocked||ps.errs.length?{errs:[],warns:[],tab:[],blocked:true}:sem(ps.ast);R={src,lx,ps,sm,ok:!lx.errs.length&&!ps.errs.length&&!sm.errs.length};
+ if(R.ok){R.tac=icg(ps.ast);R.op=opt(R.tac);R.asm=tcg(R.op.c)}render()}
+const tbl=(h,r)=>r.length?`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="mu">Nothing to show yet.</p>';
+const eList=(a,okMsg='✔ No errors')=>a.length?a.map(e=>`<div class="er ${e.w?'w':''}" onclick="goLine(${e.l})"><b>${e.w?'Warning':'Error'} · line ${e.l}</b> — ${esc(e.msg)}</div>`).join(''):`<p class="ok">${okMsg}</p>`;
+const num=a=>'<pre>'+a.map((x,i)=>String(i+1).padStart(3)+'  '+esc(x)).join('\n')+'</pre>';
+const blocked=()=>`<p class="er"><b>Blocked</b> — fix the lexical, syntax and semantic errors first. This phase only runs on error-free code.</p>`;
+function goLine(l){show('lex');const ta=$('src'),ls=ta.value.split('\n');let s=0;for(let i=0;i<l-1;i++)s+=ls[i].length+1;ta.focus();ta.setSelectionRange(s,s+(ls[l-1]||'').length)}
+function tree(n){const L=(h,c)=>`<li><span class="n">${esc(h)}</span>${c&&c.length?`<ul>${c.map(tree).join('')}</ul>`:''}</li>`;
+ switch(n.k){case'decl':return L(`Declare ${n.ty} ${n.name}`,n.init?[n.init]:[]);case'assign':return L('Assign '+n.name,[n.e]);
+  case'if':return L('If',[{k:'lbl',h:'Condition',c:[n.c]},{k:'lbl',h:'Then',c:n.a},...(n.b?[{k:'lbl',h:'Else',c:n.b}]:[])]);
+  case'for':return L('For',[n.init,n.c,n.step,...n.a]);case'do':return L('Do while',[...n.a,n.c]);case'while':return L('While',[{k:'lbl',h:'Condition',c:[n.c]},{k:'lbl',h:'Body',c:n.a}]);case'out':return L(n.op,[n.e]);
+  case'bin':return L(n.op,[n.a,n.b]);case'un':return L('unary '+n.op,[n.a]);case'id':return L('id '+n.name);case'lbl':return L(n.h,n.c);default:return L(n.k+' '+n.v)}}
+function render(){const r=R,lx=r.lx;
+ const cnt={};lx.toks.forEach(t=>cnt[t.t]=(cnt[t.t]||0)+1);
+ $('tokc').innerHTML=Object.entries(cnt).map(([k,v])=>`<span class="chip k-${k}">${k} ${v}</span>`).join('');
+ $('toks').innerHTML=tbl(['#','Line:Col','Lexeme','Type'],lx.toks.map((t,i)=>[i+1,t.l+':'+t.c,`<code>${esc(t.v)}</code>`,`<span class="chip k-${t.t}">${t.t}</span>`]));
+ const ids={};lx.toks.filter(t=>t.t=='ID').forEach(t=>(ids[t.v]=ids[t.v]||{l:t.l,n:0}).n++);
+ $('lsym').innerHTML=tbl(['Identifier','First line','Uses'],Object.entries(ids).map(([k,v])=>[`<code>${esc(k)}</code>`,v.l,v.n]));
+ $('lerr').innerHTML=lx.errs.length?tbl(['#','Line:Col','Lexeme','Error','Recovery'],lx.errs.map((t,i)=>[i+1,t.l+':'+t.c,`<code>${esc(t.v)}</code>`,t.et,'Skipped, scanning resumed'])):'<p class="ok">✔ No lexical errors</p>';
+ const lines=r.src.split('\n'),cur=$('dline').value||'0';$('dline').innerHTML='<option value="0">Complete Code DFA</option>'+lines.map((x,i)=>x.trim()?`<option value="${i+1}">Line ${i+1}: ${esc(x.trim().slice(0,40))}</option>`:'').join('')+'<optgroup label="Individual tokens">'+r.lx.toks.map((t,i)=>`<option value="t:${i}">Token ${i+1}: ${esc(t.v.slice(0,35))}</option>`).join('')+'</optgroup>';$('dline').value=[...$('dline').options].some(o=>o.value==cur)?cur:'0';rDfa();
+ $('tree').innerHTML=`<ul class="tree">${tree({k:'lbl',h:'Program',c:r.ps.ast})}</ul>`;$('syne').innerHTML=r.ps.blocked?blocked():eList(r.ps.errs,'✔ Syntax is valid');
+ $('ssym').innerHTML=tbl(['Name','Type','Declared as','Scope','Line','Used'],r.sm.tab.map(s=>[`<code>${esc(s.name)}</code>`,s.ty,s.kind,s.d,s.l,s.used?'✔':'—']));
+ $('seme').innerHTML=r.sm.blocked?blocked():eList([...r.sm.errs,...r.sm.warns].sort((a,b)=>a.l-b.l),'✔ No semantic errors or warnings');
+ $('icgb').innerHTML=r.ok?num(r.tac.map(fmt)):blocked();
+ $('optb').innerHTML=r.ok?`<div class="g2"><div class="card"><h3>Before (${r.tac.length} instructions)</h3>${num(r.tac.map(fmt))}</div><div class="card"><h3>After (${r.op.c.length} instructions)</h3>${num(r.op.c.map(fmt))}</div></div><div class="card"><h3>Optimization log</h3>${r.op.log.length?'<pre>'+esc(r.op.log.join('\n'))+'</pre>':'<p class="mu">Nothing to optimize.</p>'}</div>`:`<div class="card">${blocked()}</div>`;
+ $('tcgb').innerHTML=r.ok?`<pre>${esc(r.asm.join('\n'))}</pre>`:blocked();
+ rDash()}
+function rDfa(){if(!R)return;const v=+$('dline').value,ts=R.lx.toks.filter(t=>!v||t.l==v);
+ $('dfa').innerHTML=ts.map(t=>{const d=dfa(t);return`<div class="dfa"><span class="chip k-${t.t}">${t.t}</span><code>${esc(t.v)}</code><span class="mu">· ${d.name}:</span>${d.S.map((s,i)=>`${i?'<span class="mu">→</span>':''}<span class="s ${s.includes('✘')?'x':''}">${esc(s)}</span>`).join('')}</div>`}).join('')||'<p class="mu">No tokens.</p>'}
+function rDash(){const r=R,b=!r.ok&&(r.lx.errs.length||r.ps.errs.length||r.sm.errs.length);
+ const P=[['lex','Lexical Analysis',!r.lx.errs.length,`${r.lx.toks.length} tokens · ${r.lx.errs.length} errors`],['syn','Syntax Analysis',!r.ps.blocked&&!r.ps.errs.length,`${r.ps.ast.length} top-level statements · ${r.ps.errs.length} errors`],
+ ['sem','Semantic Analysis',!r.sm.blocked&&!r.sm.errs.length,`${r.sm.errs.length} errors · ${r.sm.warns.length} warnings`],['icg','Intermediate Code',r.ok,r.ok?r.tac.length+' TAC instructions':'blocked'],
+ ['opt','Optimization',r.ok,r.ok?`${r.tac.length} → ${r.op.c.length} instructions`:'blocked'],['tcg','Target Code',r.ok,r.ok?r.asm.length+' asm lines':'blocked']];
+ const ne=r.lx.errs.length+r.ps.errs.length+r.sm.errs.length;
+ $('p-dash').innerHTML=`<div class='hero'><svg class="logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="MediLogic logo"><rect x="3" y="3" width="94" height="94" rx="25" fill="#087f83"/><path d="M31 25 L15 50 L31 75 M69 25 L85 50 L69 75" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 51 H40 L47 34 L55 66 L62 51 H72" fill="none" stroke="#baf7dc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="17" r="4" fill="#ffd78c"/></svg><small>MEDICAL DSL / COMPILER LAB</small><h1>Healthcare logic, expressed in code.</h1><p>MediLogic is an educational domain-specific language for representing patient information, medical readings and rule-based logic. Explore how source code becomes tokens, trees, intermediate instructions and pseudo-assembly. Not a clinical decision system.</p><button onclick="show('lex')">Start coding →</button><button onclick="show('ref')">Language reference</button></div>
+ <div class="homegrid"><div class="card"><h3>01 / Learn the language</h3><p>Explore reserved words, medical vocabulary, operators and delimiters.</p><button onclick="show('ref')">Explore reference →</button></div><div class="card"><h3>02 / Compare with C++</h3><p>Ten source examples include commented C++ equivalents, including error demonstrations.</p><button onclick="show('lex')">Browse examples →</button></div><div class="card"><h3>03 / Explore parsing</h3><p>Seven parser choices, grammar tables, traces and conflict diagnostics.</p><button onclick="show('syn')">Open parser lab →</button></div></div>${keywordHome()}<h2>Live compiler pipeline</h2><div class="flow"><b>Source</b>→<b>Lexical</b>→<b>Syntax</b>→<b>Semantic</b>→<b>ICG</b>→<b>Optimization</b>→<b>Target code</b></div>
+ <div class="bar"><button class="pri" onclick="show('lex')">✎ Open editor</button><button onclick="runAll()">▶ Run full pipeline</button></div>
+ <div class="stats"><div class="stat"><b>${r.src.split('\n').length}</b>Lines</div><div class="stat"><b>${r.lx.toks.length}</b>Tokens</div><div class="stat"><b>${r.sm.tab.length}</b>Variables</div><div class="stat"><b style="color:var(--${ne?'er':'ok'})">${ne}</b>Errors</div><div class="stat"><b style="color:var(--wn)">${r.sm.warns.length}</b>Warnings</div></div>
+ <div class="ph-grid">${P.map(([k,n,ok,i])=>`<button class="ph ${ok?'ok':i=='blocked'?'':'bad'}" onclick="show('${k}')"><span class="b">${ok?'✔ PASSED':i=='blocked'?'⏸ BLOCKED':'✘ FAILED'}</span><b>${n}</b><small>${i}</small></button>`).join('')}</div>
+ <div class="card"><h3>Current source</h3><pre>${esc(r.src)||'(empty)'}</pre></div>`}
+function rRef(){$('refb').innerHTML=`<div class="card"><h3>Reserved words</h3>${tbl(['Word','Meaning'],Object.entries(LANG.kw).map(([k,v])=>[`<code>${k}</code>`,v]))}</div>
+ <div class="g2"><div class="card"><h3>Operators</h3><div class="pills">${LANG.ops.map(o=>`<code>${esc(o)}</code>`).join('')}</div></div><div class="card"><h3>Special characters</h3><div class="pills">${LANG.sp.map(o=>`<code>${o}</code>`).join('')}<code>" "</code><code>//</code></div></div></div>`;
+ $('gram').textContent=`program   → stmt*
+stmt      → decl | assign | if | while | out
+decl      → TYPE ID ( "=" expr )? ";"
+assign    → ID "=" expr ";"
+if        → "if" "(" expr ")" block ( "else" block )?
+while     → "while" "(" expr ")" block
+out       → (alert|prescribe|schedule|print) expr ";"
+block     → "{" stmt* "}"
+expr      → or ;  or → and ("||" and)*
+and       → eq ("&&" eq)*  ;  eq → rel (("=="|"!=") rel)*
+rel       → add (("<"|">"|"<="|">=") add)*
+add       → mul (("+"|"-") mul)*  ;  mul → un (("*"|"/"|"%") un)*
+un        → ("!"|"-") un | primary
+primary   → INT | FLOAT | STRING | true | false | ID | "(" expr ")"
+TYPE      → int|float|string|bool|patient|doctor|symptom|vital|medicine|diagnosis`}
+const PG=[['dash','◈ Dashboard'],['lex','Lexical Analyzer'],['syn','Syntax Analyzer'],['sem','Semantic Analyzer'],['icg','ICG'],['opt','Optimization'],['tcg','Target Code'],['ref','Language Reference']];
+function show(p){if(R&&R.src!==$('src').value)runAll();document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id=='p-'+p));[...$('nav').children].forEach((b,i)=>b.classList.toggle('on',PG[i][0]==p));window.scrollTo(0,0)}
+function loadS(k){$('src').value=SAMPLES[k].c;$('sample').value=k in SAMPLES?k:'';runAll()}
+function theme(){const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'}
+const actions={lex:'Tokenize source',syn:'Parse source',sem:'Check semantics',icg:'Generate TAC',opt:'Optimize code',tcg:'Generate target code'};
+const tabDefs={lex:[['Tokens','toks'],['Identifiers','lsym'],['Errors','lerr'],['DFA visualizer','dfa']],syn:[['AST','tree'],['Parser trace','ptrace'],['Grammar','gram'],['Errors','syne']],sem:[['1 · Unique grammar','sem-grammar'],['2 · SDD','sem-sdd'],['3 · Parse tree','sem-tree'],['4 · Annotated tree','sem-annotated'],['Symbol table','ssym'],['Diagnostics','seme']],icg:[['Three-address code','icgb'],['Quadruples','quad']],opt:[['Comparison & log','optb']],tcg:[['Pseudo assembly','tcgb'],['Execution output','execout']]};
+function setup(){
+ for(const [key,action] of Object.entries(actions)){
+  const page=$('p-'+key);const bar=document.createElement('div');bar.className='bar';
+  if(key!=='lex')bar.innerHTML=`<select class="samples" aria-label="Sample program">${Object.entries(SAMPLES).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('')}</select><button class="pri" onclick="syncRun('${key}')">${action}</button><button onclick="downloadPhase('${key}')">Download output</button>`;
+  else bar.innerHTML='<button onclick="downloadPhase(\'lex\')">Download tokens</button><button onclick="downloadSource()">Save .ml</button><label>Open .ml <input type="file" accept=".ml,.txt" onchange="openSource(this)"></label>';
+
+  if(key==='tcg')bar.innerHTML+='<button onclick="executeUI()">Run demo program</button>';
+  page.insertBefore(bar,page.children[2]||null);
+  if(key!=='lex'){const ed=document.createElement('div');ed.className='card workspace';ed.innerHTML=`<h3>Source editor <span class="status">Shared across phases</span></h3><textarea id="src-${key}" spellcheck="false"></textarea>`;bar.after(ed);ed.querySelector('textarea').addEventListener('input',e=>{$('src').value=e.target.value;syncEditors();});bar.querySelector('.samples').onchange=e=>loadS(e.target.value)}
+  for(const [id,title] of Object.entries({ptrace:'Parser trace',quad:'Quadruples',execout:'Execution output'})){if((key==='syn'&&id==='ptrace')||(key==='icg'&&id==='quad')||(key==='tcg'&&id==='execout')){const el=document.createElement('div');el.className='card';el.innerHTML=`<h3>${title}</h3><div id="${id}"></div>`;page.append(el)}}
+  let panel=null,tabs=null;
+  if(key!=='sem'){tabs=document.createElement('div');tabs.className='tabs';tabs.innerHTML=tabDefs[key].map(([name,id],i)=>`<button class="${i===0?'active':''}" onclick="selectTab('${key}','${id}',this)">${name}</button>`).join('');page.append(tabs);panel=document.createElement('div');panel.className='card';panel.id='panel-'+key;page.append(panel);
+   for(const [name,id] of tabDefs[key]){const el=$(id);if(id==='dfa'){panel.append($('dline'))}panel.append(el);el.dataset.tabTitle=name;el.style.display='none'}
+  }
+  for(const card of [...page.querySelectorAll('.card')]){if(card.id==='parserPicker'||card===panel||card.classList.contains('workspace')||card.contains($('src'))||(panel&&panel.contains(card)))continue;if(!card.querySelector('textarea')&&!card.querySelector('[id]'))card.remove()}
+  for(const g of page.querySelectorAll('.g2')){if(!g.querySelector('textarea')&&!g.querySelector('[id]'))g.remove()}
+  if(key!=='sem')selectTab(key,tabDefs[key][0][1],tabs.firstElementChild);
+ }
+ $('src').addEventListener('input',syncEditors);
+}
+function selectTab(key,id,b){for(const [,x] of tabDefs[key])$(x).style.display=x===id?'':'none';if(key==='lex')$('dline').style.display=id==='dfa'?'':'none';for(const x of b.parentElement.children)x.classList.toggle('active',x===b)}
+function syncEditors(){for(const k of Object.keys(actions)){const e=$('src-'+k);if(e&&e.value!==$('src').value)e.value=$('src').value}for(const e of document.querySelectorAll('.samples'))e.value=$('sample').value}
+function generateLexicalErrors(){loadS("lexerr");show("lex");const b=$("p-lex").querySelectorAll(".tabs button")[2];selectTab("lex","lerr",b);}
+function syncRun(k){if(k==='syn'&&$('parserMode').value!=='rd'){labRun();return}runAll();show(k)}
+function saveFile(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function downloadSource(){saveFile('program.ml',$('src').value)}
+async function openSource(e){if(e.files[0]){$('src').value=await e.files[0].text();runAll()}}
+function downloadPhase(k){runAll();const v={lex:R.lx,syn:R.ps,sem:R.sm,icg:R.tac,opt:R.op,tcg:R.asm}[k];saveFile(k+'.txt',v?JSON.stringify(v,null,2):'Blocked')}
+// Mermaid is optional; native SVG fallback remains available offline.
+function graph(el,labels,edges){const id='g'+Math.random().toString(36).slice(2);const w=Math.max(280,labels.length*110),h=100;el.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6" fill="#82939f"/></marker></defs>${edges.map(([a,b])=>`<path d="M${a*110+78} 48 H${b*110+20}" stroke="#82939f" fill="none" marker-end="url(#${id})"/>`).join('')}${labels.map((l,i)=>`<circle cx="${i*110+50}" cy="48" r="27" fill="none" stroke="${i===labels.length-1?'#0e9f8e':'#82939f'}" stroke-width="2"/>${i===labels.length-1?`<circle cx="${i*110+50}" cy="48" r="23" fill="none" stroke="#0e9f8e"/>`:''}<text x="${i*110+50}" y="52" text-anchor="middle" fill="currentColor" font-size="11">${esc(l)}</text>`).join('')}</svg>`}
+// Combined scanner automaton: token boundaries are scanner resets, not input symbols.
+function scannerPath(t){let q='q0',steps=[];for(const c of t.v){let n='qE';if(q==='q0'){n=/[A-Za-z_]/.test(c)?'qID':/\d/.test(c)?'qINT':c==='"'?'qSTR':c==='/'?'qSL':/[&|]/.test(c)?'qPAIR':/[=!<>+\-*%]/.test(c)?'qOP':LANG.sp.includes(c)?'qPUNC':'qE'}else if(q==='qID')n=/\w/.test(c)?q:'qE';else if(q==='qINT')n=/\d/.test(c)?q:c==='.'?'qDOT':'qBAD';else if(q==='qDOT'||q==='qFLOAT')n=/\d/.test(c)?'qFLOAT':'qBAD';else if(q==='qBAD'||q==='qE')n=q;else if(q==='qSTR')n=c==='"'?'qEND':q;else if(q==='qSL'&&c==='/')n='qCOMMENT';else if(q==='qCOMMENT')n=q;else if(q==='qOP'||q==='qPAIR')n='qOP2';steps.push([q,c,n]);q=n}if(t.t==='ERROR'&&q!=='qE')steps.push([q,'boundary / reject','qE']);return steps}
+function rDfa(){if(!R)return;const v=$('dline').value,ts=R.lx.toks.filter((t,i)=>v.startsWith('t:')?i===+v.slice(2):!+v||t.l===+v);const states=['q0','qID','qINT','qDOT','qFLOAT','qSTR','qEND','qSL','qCOMMENT','qOP','qPAIR','qOP2','qPUNC','qBAD','qE'];const accepting=new Set(['qID','qINT','qFLOAT','qEND','qSL','qCOMMENT','qOP','qOP2','qPUNC']);const edges=new Map(),trace=[];function add(a,c,b){const k=a+'|'+b;if(!edges.has(k))edges.set(k,{a,b,chars:new Set(),count:0});const e=edges.get(k);e.chars.add(c);e.count++}for(const t of ts){const path=scannerPath(t);for(const [a,c,b] of path){add(a,c,b);trace.push([t.l+':'+t.c,t.v,a,c,b])}if(path.length){const end=path.at(-1)[2];add(end,'↺ reset', 'q0');trace.push([t.l+':'+t.c,t.v,end,'emit '+t.t+' / reset','q0'])}}const active=new Set(['q0',...Array.from(edges.values()).flatMap(e=>[e.a,e.b])]);const ns=states.filter(x=>active.has(x));const pos={q0:[95,300],qID:[310,70],qINT:[310,180],qDOT:[535,180],qFLOAT:[760,180],qSTR:[310,300],qEND:[535,300],qSL:[310,420],qCOMMENT:[535,420],qOP:[310,540],qPAIR:[535,540],qOP2:[760,540],qPUNC:[95,70],qBAD:[760,300],qE:[950,300]};const label=x=>x===' '?'space':x==='\t'?'tab':x;const host=$('dfa');host.innerHTML=`<p class="mu">${v==='0'?'Complete source':v.startsWith('t:')?'Selected token':'Selected line'} · ${ts.length} tokens · ${trace.length} scanner steps. One shared state graph; repeated transitions are merged. Double circles accept tokens. Dashed arrows reset the scanner after emission or recovery.</p><div style="overflow:auto;border:1px solid var(--bd);border-radius:12px"><svg id="combinedGraph" xmlns="http://www.w3.org/2000/svg" width="1080" height="650" viewBox="0 0 1080 650"></svg></div><div class="bar"><button onclick="saveFile('dfa.svg', $('combinedGraph').outerHTML)">Download SVG</button><button onclick="saveFile('dfa-trace.txt',document.getElementById('dfaTrace').innerText)">Download trace</button></div><details><summary>Transition table (${edges.size})</summary>${tbl(['From','Input / event','To','Visits'],Array.from(edges.values()).map(e=>[e.a,esc([...e.chars].map(label).join(', ')),e.b,e.count]))}</details><details><summary>Full ordered scanner trace (${trace.length} steps)</summary><div class="sc" id="dfaTrace">${tbl(['Line:Col','Token','From','Input / event','To'],trace.map(r=>r.map(esc)))}</div></details>`;const svg=$('combinedGraph');let markup='<defs><marker id="dfaArrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6" fill="#8193a5"/></marker></defs><path d="M15 300 H61" stroke="#8193a5" marker-end="url(#dfaArrow)"/>';for(const e of edges.values()){const [x,y]=pos[e.a],[u,w]=pos[e.b],reset=e.chars.has('↺ reset');let d,tx,ty;if(e.a===e.b){d=`M${x-18} ${y-24} C${x-65} ${y-95},${x+65} ${y-95},${x+18} ${y-24}`;tx=x;ty=y-70}else{const dx=u-x,dy=w-y,len=Math.hypot(dx,dy),bend=reset?55:0;const sx=x+dx/len*31,sy=y+dy/len*31,ex=u-dx/len*34,ey=w-dy/len*34;tx=(sx+ex)/2-dy/len*bend;ty=(sy+ey)/2+dx/len*bend;d=`M${sx} ${sy} Q${tx} ${ty} ${ex} ${ey}`;}const full=[...e.chars].map(label).join(', ');markup+=`<g><title>${esc(full)} (${e.count} visits)</title><path d="${d}" fill="none" stroke="${reset?'#0e9f8e':'#8193a5'}" stroke-width="1.5" ${reset?'stroke-dasharray="5 5"':''} marker-end="url(#dfaArrow)"/><text x="${tx}" y="${ty-6}" text-anchor="middle" font-size="11" fill="currentColor" paint-order="stroke" stroke="var(--card)" stroke-width="4">${esc(full.length>23?full.slice(0,20)+'…':full)} · ${e.count}</text></g>`}for(const n of ns){const [x,y]=pos[n],color=n==='qE'||n==='qBAD'?'#d6336c':accepting.has(n)?'#0e9f8e':'#8193a5';markup+=`<circle cx="${x}" cy="${y}" r="30" fill="var(--card)" stroke="${color}" stroke-width="2"/>${accepting.has(n)?`<circle cx="${x}" cy="${y}" r="25" fill="none" stroke="${color}"/>`:''}<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" fill="currentColor">${n}</text>`}svg.innerHTML=markup;}
+const originalRender=render;render=function(){originalRender();syncEditors();$('ptrace').innerHTML=R.ps.blocked?blocked():num(R.ps.trace);$('quad').innerHTML=R.ok?tbl(['#','Operator','Arg 1','Arg 2','Result / label'],R.tac.map((i,j)=>[j+1,esc(i.o||i.op),esc(i.a??'—'),esc(i.b??'—'),esc(i.r||i.L||'—')])):blocked();$('execout').textContent='Select Run demo program to execute generated TAC.';if(R.ps.blocked)$('tree').innerHTML=blocked();if(R.sm.blocked)$('ssym').innerHTML=blocked()};
+function executeUI(){runAll();if(!R.ok){$('execout').innerHTML=blocked();return}const c=R.tac,mem=Object.create(null),labels=new Map(),out=[];c.forEach((i,j)=>{if(i.op==='label')labels.set(i.L,j)});const val=x=>{if(x==='true'||x==='false')return x==='true';if(x?.startsWith('"'))return JSON.parse(x);if(/^-?\d+(\.\d+)?$/.test(x))return Number(x);if(!(x in mem))throw Error('Uninitialized variable '+x);return mem[x]};let pc=0,n=0;try{while(pc<c.length){if(++n>10000)throw Error('Execution stopped at 10,000 instructions');const i=c[pc++];if(i.op==='copy')mem[i.r]=val(i.a);else if(i.op==='bin'){const a=val(i.a),b=val(i.b);if((i.o==='/'||i.o==='%')&&b===0)throw Error('Division by zero');const f={'+':()=>a+b,'-':()=>a-b,'*':()=>a*b,'/':()=>a/b,'%':()=>a%b,'>':()=>a>b,'<':()=>a<b,'>=':()=>a>=b,'<=':()=>a<=b,'==':()=>a===b,'!=':()=>a!==b,'&&':()=>a&&b,'||':()=>a||b};mem[i.r]=f[i.o]()}else if(i.op==='un')mem[i.r]=i.o==='!'?!val(i.a):-val(i.a);else if(i.op==='iff'&&!val(i.a))pc=labels.get(i.L);else if(i.op==='goto')pc=labels.get(i.L);else if(i.op==='out')out.push(i.o.toUpperCase()+': '+val(i.a))}out.push('Finished · '+n+' instructions')}catch(e){out.push('Runtime error: '+e.message)}$('execout').innerHTML=num(out);const tabs=$('p-tcg').querySelector('.tabs');selectTab('tcg','execout',tabs.lastElementChild)}
+
+$('nav').innerHTML=PG.map(([k,n])=>`<button onclick="show('${k}')">${n}</button>`).join('');
+$('sample').innerHTML=Object.entries(SAMPLES).map(([k,s])=>`<option value="${k}">${s.n}</option>`).join('');
+$('src').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key=='Enter')runAll()});
+rRef();setup();loadS('triage');show('dash');
+</script><script>
+function pickParser(v){$('parserMode').value=v;changeParser()}
+const lab=document.createElement('div');lab.className='card';lab.innerHTML=`<h3>Python Parser Laboratory · arithmetic expressions</h3><p class="mu">Independent grammar experiment. Full source compilation uses the existing statement parser.</p><div class="bar"><input id="labSource" value="a + 2 * (3 - 1)" style="flex:1;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--code);color:var(--tx)"><button class="pri" onclick="labRun()">Analyze expression</button></div><div id="labStatus"></div><div class="bar" id="labTabs"></div><div id="labOut" class="sc" style="max-height:650px"></div>`;const syn=$('p-syn'),sourcePanel=$('src-syn').closest('.workspace'),syntaxTabs=syn.querySelector('.tabs'),syntaxPanel=$('panel-syn'),syntaxBar=syn.querySelector('.bar:not(#parserQuick)');sourcePanel.after(lab);lab.style.display='none';function changeParser(){const rd=$('parserMode').value==='rd';lab.style.display=rd?'none':'';sourcePanel.style.display=rd?'':'none';syntaxTabs.style.display=rd?'':'none';syntaxPanel.style.display=rd?'':'none';syntaxBar.querySelector('.samples').style.display=rd?'':'none';syntaxBar.querySelector('.pri').textContent=rd?'Parse source':'Analyze expression';syntaxBar.querySelector('button[onclick^=downloadPhase]').style.display=rd?'':'none';$('labStatus').textContent='';$('labTabs').innerHTML='';$('labOut').innerHTML='';}changeParser();
+let labResult;async function labRun(){try{const res=await fetch('/api/parser',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:$('parserMode').value,source:$('labSource').value})});labResult=await res.json();if(labResult.error)throw Error(labResult.error);$('labStatus').textContent=labResult.conflicts.length?'Grammar conflicts: '+labResult.conflicts.length:labResult.accepted?'Accepted':'Rejected';$('labTabs').innerHTML=['Grammar','Table','Trace','States','Tree','Conflicts'].map(x=>`<button onclick="labTab('${x}')">${x}</button>`).join('');labTab(labResult.matrix?'Table':'Trace')}catch(e){$('labStatus').textContent='Start server.py and open localhost:8011. '+e.message}}
+function labTab(t){const r=labResult,o=$('labOut');if(t==='Table'&&r.matrix){o.innerHTML=matrixHTML(r)}else if(t==='Conflicts'&&r.matrix){o.innerHTML=conflictHTML(r)}else if(t==='Table')o.innerHTML=tbl(['State / nonterminal','Symbol','Action / production'],r.table.map(a=>a.map(esc)));else if(t==='Trace')o.innerHTML=tbl(['Stack','Remaining input','Action'],r.trace.map(a=>a.map(esc)));else if(t==='States')o.innerHTML=r.states.map((a,i)=>`<h3>${$('parserMode').value==='Operator Precedence'?'VT sets':'I'+i}</h3><pre>${esc(a.join('\n'))}</pre>`).join('')||'Not applicable';else if(t==='Tree'){o.innerHTML='';if(!r.tree){o.textContent='No accepted parse tree';return}if(!window.d3){o.innerHTML='<pre>'+esc(JSON.stringify(r.tree,null,2))+'</pre>';return}const root=d3.hierarchy(r.tree);d3.tree().nodeSize([60,75])(root);const nodes=root.descendants(),min=d3.min(nodes,d=>d.x),max=d3.max(nodes,d=>d.x);const svg=d3.select(o).append('svg').attr('width',Math.max(400,max-min+100)).attr('height',root.height*75+80);const g=svg.append('g').attr('transform',`translate(${50-min},35)`);g.selectAll('line').data(root.links()).join('line').attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y).attr('stroke','var(--mu)');const n=g.selectAll('g').data(nodes).join('g').attr('transform',d=>`translate(${d.x},${d.y})`);n.append('circle').attr('r',19).attr('fill','var(--ac)');n.append('text').attr('text-anchor','middle').attr('dy','0.35em').attr('fill','white').text(d=>d.data.name)}else o.innerHTML='<pre>'+esc((t==='Grammar'?r.grammar:r.conflicts).join('\n')||'None')+'</pre>'}
+function matrixHTML(r){const cls={'<':'lt','>':'gt','=':'special','—':'invalid','accept':'accept'};return `<h3>Operator precedence matrix · stack terminal × incoming terminal</h3><p class="mu">&lt; shift · &gt; reduce · = matching delimiters (special rule) · — undefined · accept only with a reduced expression.</p><table class="matrix"><thead><tr><th>M</th>${r.matrix.symbols.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${r.matrix.rows.map(([a,...cells])=>`<tr><th>${esc(a)}</th>${cells.map((v,i)=>`<td class="${cls[v]||''}" title="${esc(a+' / '+r.matrix.symbols[i]+': '+v)}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="mu">Unlike the handwritten shorthand, ( / ) has an equality relation; empty () still fails handle validation. $ / ) is undefined.</p>`}
+function conflictHTML(r){return `<h3>Grammar conflicts</h3><p>${r.conflicts.length?esc(r.conflicts.join('; ')):'No multiple precedence relations detected.'}</p><h3>Current input diagnostics</h3><p>${esc(r.diagnostic||'No syntax errors.')}</p><h3>Special cases · click to test</h3>${r.special_cases.map((c,i)=>`<div class="casebox"><b>${esc(c.input)}</b> · ${esc(c.expected)}<p>${esc(c.description)}</p><button onclick="testSpecial(${i})">Try expression</button></div>`).join('')}`}
+function testSpecial(i){$('labSource').value=labResult.special_cases[i].input;labRun().then(()=>labTab('Conflicts'))}
+</script><script src="semantic_analyzer.js"></script></body></html>
